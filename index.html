@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🧪 正则表达式 · NICE科创内部工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== CSS 变量：浅色主题（与量角器一致） ===== */
+        :root {
+            --bg-body-start: #e8edf5;
+            --bg-body-end: #d5dce8;
+            --bg-body: #f5f7fc;
+            --bg-body-glow-1: rgba(91, 107, 245, 0.08);
+            --bg-body-glow-2: rgba(139, 92, 246, 0.08);
+            --bg-card: rgba(255, 255, 255, 0.55);
+            --bg-card-hover: rgba(255, 255, 255, 0.75);
+            --bg-card-solid: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 20px 60px rgba(26, 26, 46, 0.10);
+            --shadow-hover: 0 25px 70px rgba(26, 26, 46, 0.18);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #7a7a9a;
+            --text-on-accent: #fff;
+            --accent: #5b6bf5;
+            --accent-light: rgba(91, 107, 245, 0.12);
+            --accent-gradient: linear-gradient(135deg, #5b6bf5, #8b5cf6);
+            --glass-backdrop: blur(12px);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+            --particle-color: rgba(0, 0, 0, 0.06);
+            --toggle-bg: rgba(255, 255, 255, 0.8);
+            --toggle-border: rgba(0, 0, 0, 0.08);
+            --toggle-ball: var(--accent-gradient);
+            --radius-card: 40px;
+            --radius-inner: 24px;
+            --radius-btn: 18px;
+        }
+
+        /* ===== 深色主题 ===== */
+        [data-theme="dark"] {
+            --bg-body-start: #2b1a4a;
+            --bg-body-end: #0d0f1a;
+            --bg-body: #0f172a;
+            --bg-body-glow-1: rgba(91, 107, 245, 0.15);
+            --bg-body-glow-2: rgba(139, 92, 246, 0.15);
+            --bg-card: rgba(20, 22, 36, 0.65);
+            --bg-card-hover: rgba(30, 33, 55, 0.8);
+            --bg-card-solid: rgba(20, 22, 36, 0.9);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: 0 40px 80px rgba(0, 0, 0, 0.7);
+            --shadow-hover: 0 45px 90px rgba(0, 0, 0, 0.8);
+            --text-primary: #eaeef2;
+            --text-secondary: #b0b8c8;
+            --text-muted: #7a84a0;
+            --text-on-accent: #fff;
+            --accent: #7c8cff;
+            --accent-light: rgba(123, 140, 255, 0.15);
+            --accent-gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.06);
+            --particle-color: rgba(255, 255, 255, 0.08);
+            --toggle-bg: rgba(30, 30, 50, 0.7);
+            --toggle-border: rgba(255, 255, 255, 0.1);
+            --toggle-ball: var(--accent-gradient);
+        }
+
+        /* ===== 全局重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body-start);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.4s ease;
+        }
+
+        /* 动态流光背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, var(--bg-body-start), var(--bg-body-end) 60%, #000000);
+            animation: bgFlow 20s infinite alternate ease-in-out;
+            z-index: -2;
+            transition: background 0.6s ease;
+        }
+        @keyframes bgFlow {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(5%, 5%) rotate(5deg); }
+        }
+
+        /* 粒子 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--particle-color);
+            border-radius: 50%;
+            animation: float 12s infinite alternate ease-in-out;
+            transition: background 0.4s ease;
+        }
+        .particle:nth-child(1) { top: 10%; left: 20%; animation-duration: 14s; }
+        .particle:nth-child(2) { top: 70%; left: 80%; animation-duration: 18s; }
+        .particle:nth-child(3) { top: 40%; left: 60%; animation-duration: 10s; }
+        .particle:nth-child(4) { top: 80%; left: 10%; animation-duration: 22s; }
+        .particle:nth-child(5) { top: 20%; left: 90%; animation-duration: 16s; }
+        .particle:nth-child(6) { top: 60%; left: 40%; animation-duration: 20s; }
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            100% { transform: translate(40px, -40px) scale(2); opacity: 1; }
+        }
+
+        /* ===== 固定主题切换 ===== */
+        .theme-toggle-fixed {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--toggle-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border: var(--glass-border);
+            border-radius: 40px;
+            width: 56px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        .theme-toggle-fixed:hover {
+            transform: scale(1.06);
+            box-shadow: var(--shadow-hover);
+        }
+        .theme-toggle-fixed .toggle-ball {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 26px;
+            height: 26px;
+            background: var(--toggle-ball);
+            border-radius: 50%;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(91, 107, 245, 0.3);
+        }
+        [data-theme="dark"] .theme-toggle-fixed .toggle-ball {
+            left: calc(100% - 29px);
+        }
+        .theme-toggle-fixed i {
+            font-size: 14px;
+            color: var(--text-muted);
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .theme-toggle-fixed .fa-sun {
+            color: #fbbf24;
+        }
+        [data-theme="dark"] .theme-toggle-fixed .fa-sun {
+            color: var(--text-muted);
+        }
+        [data-theme="dark"] .theme-toggle-fixed .fa-moon {
+            color: #a78bfa;
+        }
+
+        /* ===== 主容器 ===== */
+        .app-container {
+            max-width: 1440px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ========== 入口页 ========== */
+        .landing-page {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--radius-card);
+            padding: 48px 40px 32px;
+            box-shadow: var(--shadow);
+            border: var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .landing-page.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .landing-page::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: var(--radius-card);
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), transparent 50%, rgba(162, 155, 254, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .landing-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .landing-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .landing-header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .landing-header .badge {
+            background: var(--accent-light);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            color: var(--accent);
+            border: 1px solid var(--border-color);
+        }
+
+        .landing-sub {
+            font-size: 18px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .landing-figure {
+            width: 140px;
+            height: 140px;
+            margin: 8px 0 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--accent-light), transparent 70%);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 0 60px var(--accent-light);
+            transition: all 0.4s;
+        }
+        .landing-figure .symbol {
+            font-size: 72px;
+            font-weight: 300;
+            color: var(--accent);
+            text-shadow: 0 0 30px var(--accent-light);
+            line-height: 1;
+            user-select: none;
+        }
+
+        .landing-btn {
+            background: var(--accent-gradient);
+            border: none;
+            padding: 18px 48px;
+            border-radius: 40px;
+            color: var(--text-on-accent);
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 30px rgba(91, 107, 245, 0.3);
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .landing-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 12px 40px rgba(91, 107, 245, 0.4);
+        }
+        .landing-btn:active {
+            transform: scale(0.96);
+        }
+
+        .landing-intro {
+            width: 100%;
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: left;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            margin-top: 8px;
+            transition: color 0.4s;
+        }
+        .landing-intro h2 {
+            color: var(--text-primary);
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .landing-intro h3 {
+            color: var(--text-primary);
+            font-size: 17px;
+            margin: 16px 0 8px;
+            font-weight: 500;
+        }
+        .landing-intro p {
+            margin-bottom: 10px;
+        }
+        .landing-intro ul,
+        .landing-intro ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        .landing-intro li {
+            margin-bottom: 4px;
+        }
+
+        .landing-footer {
+            width: 100%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ========== 工具页 ========== */
+        .tool-page {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .tool-page.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+            position: relative;
+        }
+
+        /* 工具页内部样式（复用之前的 .main-card 等） */
+        .main-card {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--radius-card);
+            padding: 32px 28px 20px;
+            box-shadow: var(--shadow);
+            border: var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .main-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: var(--radius-card);
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), transparent 50%, rgba(162, 155, 254, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .card-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .card-header .logo h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .card-header .badge {
+            background: var(--accent-light);
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: var(--accent);
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+        .card-header .sub {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .tab-nav .tab-item {
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+        .tab-nav .tab-item:hover {
+            color: var(--text-primary);
+            background: var(--accent-light);
+        }
+        .tab-nav .tab-item.active {
+            background: var(--accent-gradient);
+            color: var(--text-on-accent);
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(91, 107, 245, 0.25);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeSlide 0.4s ease;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .test-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .test-grid .input-area {
+            flex: 1 1 48%;
+            min-width: 280px;
+        }
+        .test-grid .result-area {
+            flex: 1 1 48%;
+            min-width: 280px;
+        }
+
+        .field-group {
+            margin-bottom: 18px;
+        }
+        .field-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .field-group label i {
+            margin-right: 6px;
+            color: var(--accent);
+        }
+
+        .field-group input[type="text"],
+        .field-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card-solid);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            transition: all 0.3s ease;
+            outline: none;
+            backdrop-filter: blur(4px);
+        }
+        .field-group input[type="text"]:focus,
+        .field-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .field-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .regex-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .regex-row .regex-input {
+            flex: 1;
+            min-width: 140px;
+        }
+        .flag-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .flag-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 30px;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+        .flag-group label:hover {
+            background: var(--accent-light);
+        }
+        .flag-group input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .quick-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 6px;
+        }
+        .quick-examples .chip {
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 12px;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quick-examples .chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+            transform: translateY(-2px);
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .result-stats .stat-item {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .result-stats .stat-item strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .highlight-area {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn);
+            padding: 16px;
+            min-height: 140px;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        .highlight-area .match {
+            background: #fde68a;
+            color: #1e293b;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+        [data-theme="dark"] .highlight-area .match {
+            background: #7c3aed;
+            color: #f1f5f9;
+        }
+        .highlight-area .empty-hint {
+            color: var(--text-muted);
+        }
+
+        .match-list {
+            margin-top: 14px;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+        .match-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .match-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .match-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        .match-list .match-item {
+            padding: 4px 12px;
+            font-size: 13px;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+        .match-list .match-item:last-child {
+            border-bottom: none;
+        }
+        .match-list .match-item .idx {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .replace-preview {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--bg-card-solid);
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .cheatsheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 8px;
+        }
+        .cheatsheet-grid .cheat-card {
+            background: var(--bg-card-solid);
+            border-radius: var(--radius-btn);
+            padding: 16px 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        .cheat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        .cheat-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        .cheat-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .cheat-card ul li {
+            padding: 4px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+        .cheat-card ul li:last-child {
+            border-bottom: none;
+        }
+        .cheat-card ul li code {
+            background: var(--bg-body);
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .codegen-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .codegen-area .codegen-input {
+            flex: 1 1 40%;
+            min-width: 200px;
+        }
+        .codegen-area .codegen-output {
+            flex: 1 1 55%;
+            min-width: 280px;
+        }
+        .codegen-area select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card-solid);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .codegen-area select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .codegen-output pre {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn);
+            padding: 16px;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-all;
+            min-height: 120px;
+            overflow: auto;
+        }
+
+        .sync-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sync-hint i {
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding-top: 20px;
+            margin-top: 24px;
+            border-top: 1px solid var(--border-color);
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1024px) {
+            .main-card { padding: 24px 20px 16px; }
+            .card-header .logo h1 { font-size: 28px; }
+            .landing-page { padding: 36px 28px 24px; }
+            .landing-header h1 { font-size: 34px; }
+            .landing-figure { width: 120px; height: 120px; }
+            .landing-figure .symbol { font-size: 60px; }
+        }
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            .main-card { border-radius: 28px; padding: 16px 14px 12px; }
+            .card-header .logo h1 { font-size: 22px; }
+            .tab-nav .tab-item { padding: 8px 16px; font-size: 13px; }
+            .test-grid { flex-direction: column; }
+            .test-grid .input-area, .test-grid .result-area { flex: 1 1 100%; }
+            .regex-row { flex-direction: column; align-items: stretch; }
+            .theme-toggle-fixed { top: 12px; right: 12px; width: 48px; height: 28px; }
+            .theme-toggle-fixed .toggle-ball { width: 22px; height: 22px; top: 3px; }
+            [data-theme="dark"] .theme-toggle-fixed .toggle-ball { left: calc(100% - 25px); }
+            .cheatsheet-grid { grid-template-columns: 1fr; }
+            .codegen-area { flex-direction: column; }
+            .landing-page { padding: 24px 16px 16px; border-radius: 28px; }
+            .landing-header h1 { font-size: 28px; }
+            .landing-figure { width: 100px; height: 100px; }
+            .landing-figure .symbol { font-size: 48px; }
+            .landing-btn { font-size: 18px; padding: 16px 32px; }
+        }
+        @media (max-width: 400px) {
+            .landing-header h1 { font-size: 22px; }
+            .landing-figure { width: 80px; height: 80px; }
+            .landing-figure .symbol { font-size: 36px; }
+            .landing-btn { font-size: 16px; padding: 14px 24px; }
+        }
+        @media (pointer: coarse) {
+            .tab-nav .tab-item { padding: 12px 20px; }
+            .quick-examples .chip { padding: 8px 18px; }
+            .flag-group label { padding: 6px 12px; }
+            .landing-btn { padding: 20px 40px; min-height: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 粒子背景 -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- ===== 主题切换 ===== -->
+    <div class="theme-toggle-fixed" id="themeToggle" role="button" tabindex="0" aria-label="切换深色/浅色模式">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+        <span class="toggle-ball"></span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- ========== 入口页 ========== -->
+        <div class="landing-page" id="landingPage">
+            <div class="landing-content">
+                <div class="landing-header">
+                    <h1>🧪 正则表达式</h1>
+                    <span class="badge">内部工具</span>
+                </div>
+                <div class="landing-sub">NICE科创 · 在线测试</div>
+
+                <div class="landing-figure">
+                    <span class="symbol">/.*/</span>
+                </div>
+
+                <button class="landing-btn" id="enterBtn">🚀 进入工具</button>
+
+                <div class="landing-intro">
+                    <h2>🧪 正则表达式在线测试 · 使用介绍</h2>
+                    <p>本工具专为团队打造，提供<strong>正则表达式实时测试、替换预览、语法速查、多语言代码生成</strong>等核心能力，无需安装，打开即用。</p>
+
+                    <h3>🚀 快速上手</h3>
+                    <ol>
+                        <li>在「测试」面板输入正则表达式（如 <code>\d+</code>）和测试文本。</li>
+                        <li>勾选 <code>g</code>、<code>i</code> 等标志控制匹配模式。</li>
+                        <li>匹配结果会实时高亮显示，右侧列出所有匹配项。</li>
+                        <li>在「替换为」输入框填写替换文本（留空则删除匹配），立即预览替换结果。</li>
+                    </ol>
+
+                    <h3>📚 功能模块</h3>
+                    <ul>
+                        <li><strong>测试</strong>：实时匹配与高亮，支持全局/非全局、大小写、多行、点号通配模式。</li>
+                        <li><strong>速查表</strong>：元字符、量词、分组、字符类速查，方便随时查阅。</li>
+                        <li><strong>代码生成</strong>：一键生成 JavaScript、Python、Java、PHP、C# 正则使用代码。</li>
+                    </ul>
+
+                    <h3>🎨 视觉与交互</h3>
+                    <ul>
+                        <li>流光动态背景 + 漂浮粒子，科技感十足。</li>
+                        <li>毛玻璃面板 + 渐变按钮，与量角器工具保持统一视觉语言。</li>
+                        <li>实时响应，输入即反馈，操作流畅。</li>
+                    </ul>
+                </div>
+
+                <div class="landing-footer">© 2026 NICE科创 · 内部工具</div>
+            </div>
+        </div>
+
+        <!-- ========== 工具页 ========== -->
+        <div class="tool-page" id="toolPage">
+            <div class="main-card">
+
+                <!-- 头部 -->
+                <header class="card-header">
+                    <div class="logo">
+                        <h1>🧪 正则表达式</h1>
+                        <span class="badge">内部工具</span>
+                    </div>
+                    <div class="sub">NICE科创 · 2026</div>
+                </header>
+
+                <!-- Tab 导航 -->
+                <nav class="tab-nav" id="tabNav">
+                    <span class="tab-item active" data-tab="test"><i class="fas fa-play"></i> 测试</span>
+                    <span class="tab-item" data-tab="cheatsheet"><i class="fas fa-list"></i> 速查表</span>
+                    <span class="tab-item" data-tab="codegen"><i class="fas fa-code"></i> 代码生成</span>
+                </nav>
+
+                <!-- Tab 1: 测试 -->
+                <div class="tab-panel active" id="panelTest">
+                    <div class="test-grid">
+                        <div class="input-area">
+                            <div class="field-group">
+                                <label><i class="fas fa-slash"></i> 正则表达式</label>
+                                <div class="regex-row">
+                                    <div class="regex-input">
+                                        <input type="text" id="regexInput" placeholder="输入正则，如 \d+" value="\d+" />
+                                    </div>
+                                    <div class="flag-group">
+                                        <label><input type="checkbox" id="flagG" checked /> g</label>
+                                        <label><input type="checkbox" id="flagI" /> i</label>
+                                        <label><input type="checkbox" id="flagM" /> m</label>
+                                        <label><input type="checkbox" id="flagS" /> s</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="quick-examples">
+                                <span class="chip" data-pattern="\d+">数字</span>
+                                <span class="chip" data-pattern="[a-zA-Z]+">字母</span>
+                                <span class="chip" data-pattern="^\d{11}$">手机号</span>
+                                <span class="chip" data-pattern="^[\u4e00-\u9fa5]+$">中文</span>
+                                <span class="chip" data-pattern="\b\w+\b">单词</span>
+                                <span class="chip" data-pattern="\d{4}-\d{2}-\d{2}">日期</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label><i class="fas fa-file-alt"></i> 测试文本</label>
+                                <textarea id="testText" placeholder="在此输入要匹配的文本…">Hello 2024, 欢迎使用 NICE 正则工具！
+电话: 13812345678
+日期: 2026-08-21
+邮箱: test@nice.com</textarea>
+                            </div>
+
+                            <div class="field-group">
+                                <label><i class="fas fa-exchange-alt"></i> 替换为</label>
+                                <input type="text" id="replaceText" placeholder="替换文本（留空则删除所有匹配）" />
+                            </div>
+                        </div>
+
+                        <div class="result-area">
+                            <div class="result-stats">
+                                <span class="stat-item">匹配数 <strong id="matchCount">0</strong></span>
+                                <span class="stat-item">捕获组 <strong id="groupCount">0</strong></span>
+                                <span class="stat-item">字符数 <strong id="charCount">0</strong></span>
+                            </div>
+
+                            <div class="highlight-area" id="highlightArea">
+                                <span class="empty-hint">在左侧输入正则和文本，匹配结果将在此高亮显示…</span>
+                            </div>
+
+                            <div class="match-list" id="matchList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: 速查表 -->
+                <div class="tab-panel" id="panelCheatsheet">
+                    <div class="cheatsheet-grid">
+                        <div class="cheat-card">
+                            <h3>📌 元字符</h3>
+                            <ul>
+                                <li><code>.</code> <span>任意字符（换行除外）</span></li>
+                                <li><code>\d</code> <span>数字 [0-9]</span></li>
+                                <li><code>\D</code> <span>非数字</span></li>
+                                <li><code>\w</code> <span>单词字符 [a-zA-Z0-9_]</span></li>
+                                <li><code>\W</code> <span>非单词字符</span></li>
+                                <li><code>\s</code> <span>空白字符</span></li>
+                                <li><code>\S</code> <span>非空白字符</span></li>
+                                <li><code>\b</code> <span>单词边界</span></li>
+                                <li><code>\B</code> <span>非单词边界</span></li>
+                            </ul>
+                        </div>
+                        <div class="cheat-card">
+                            <h3>📐 量词</h3>
+                            <ul>
+                                <li><code>*</code> <span>0 次或多次</span></li>
+                                <li><code>+</code> <span>1 次或多次</span></li>
+                                <li><code>?</code> <span>0 次或 1 次</span></li>
+                                <li><code>{n}</code> <span>恰好 n 次</span></li>
+                                <li><code>{n,}</code> <span>至少 n 次</span></li>
+                                <li><code>{n,m}</code> <span>n 到 m 次</span></li>
+                                <li><code>*?</code> <span>懒惰匹配</span></li>
+                                <li><code>+?</code> <span>懒惰匹配</span></li>
+                            </ul>
+                        </div>
+                        <div class="cheat-card">
+                            <h3>🔗 分组 & 捕获</h3>
+                            <ul>
+                                <li><code>(...)</code> <span>捕获组</span></li>
+                                <li><code>(?:...)</code> <span>非捕获组</span></li>
+                                <li><code>(?&lt;name&gt;...)</code> <span>命名捕获</span></li>
+                                <li><code>\1</code> <span>反向引用</span></li>
+                                <li><code>(?=...)</code> <span>正向先行断言</span></li>
+                                <li><code>(?!...)</code> <span>负向先行断言</span></li>
+                                <li><code>(?&lt;=...)</code> <span>正向后行断言</span></li>
+                                <li><code>(?&lt;!...)</code> <span>负向后行断言</span></li>
+                            </ul>
+                        </div>
+                        <div class="cheat-card">
+                            <h3>🎯 字符类</h3>
+                            <ul>
+                                <li><code>[abc]</code> <span>a 或 b 或 c</span></li>
+                                <li><code>[^abc]</code> <span>非 a/b/c</span></li>
+                                <li><code>[a-z]</code> <span>a 到 z</span></li>
+                                <li><code>\p{...}</code> <span>Unicode 属性</span></li>
+                                <li><code>\x{...}</code> <span>Unicode 码位</span></li>
+                                <li><code>|</code> <span>或运算</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: 代码生成 -->
+                <div class="tab-panel" id="panelCodegen">
+                    <div class="codegen-area">
+                        <div class="codegen-input">
+                            <div class="field-group">
+                                <label><i class="fas fa-language"></i> 选择语言</label>
+                                <select id="codegenLang">
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="python">Python</option>
+                                    <option value="java">Java</option>
+                                    <option value="php">PHP</option>
+                                    <option value="csharp">C#</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label><i class="fas fa-slash"></i> 正则表达式</label>
+                                <input type="text" id="codegenPattern" placeholder="输入正则，如 \d+" value="\d+" />
+                            </div>
+                            <div class="field-group">
+                                <label><i class="fas fa-flag"></i> 标志（如 gi）</label>
+                                <input type="text" id="codegenFlags" placeholder="如 gi" value="g" />
+                            </div>
+                            <div class="sync-hint">
+                                <i class="fas fa-sync-alt"></i> 与「测试」面板正则同步
+                            </div>
+                            <button class="btn" id="genCodeBtn" style="
+                                background: var(--accent-gradient);
+                                border: none;
+                                padding: 12px 24px;
+                                border-radius: var(--radius-btn);
+                                color: var(--text-on-accent);
+                                font-weight: 600;
+                                cursor: pointer;
+                                transition: all 0.3s;
+                                box-shadow: 0 4px 16px rgba(91,107,245,0.25);
+                                margin-top: 8px;
+                            ">🚀 生成代码</button>
+                        </div>
+                        <div class="codegen-output">
+                            <label style="font-weight:500;color:var(--text-secondary);display:block;margin-bottom:6px;"><i class="fas fa-code"></i> 生成的代码</label>
+                            <pre id="codegenOutput">选择语言并点击生成…</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部 -->
+                <div class="footer">© 2026 NICE科创 · 内部工具</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== 主题切换 =====
+            const themeToggle = document.getElementById('themeToggle');
+
+            function setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('regex-tool-theme', theme);
+            }
+
+            function getPreferredTheme() {
+                const saved = localStorage.getItem('regex-tool-theme');
+                if (saved) return saved;
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    return 'dark';
+                }
+                return 'light';
+            }
+            setTheme(getPreferredTheme());
+
+            themeToggle.addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                setTheme(next);
+                this.style.transform = 'scale(0.9)';
+                setTimeout(() => { this.style.transform = ''; }, 200);
+            });
+
+            // ===== 页面切换（入口 → 工具） =====
+            const landingPage = document.getElementById('landingPage');
+            const toolPage = document.getElementById('toolPage');
+            const enterBtn = document.getElementById('enterBtn');
+
+            enterBtn.addEventListener('click', function() {
+                landingPage.classList.add('hidden');
+                toolPage.classList.add('active');
+                // 延迟初始化工具（如果尚未初始化）
+                if (typeof initTool === 'function') {
+                    initTool();
+                }
+            });
+
+            // ===== 工具初始化（仅执行一次） =====
+            let toolInited = false;
+
+            function initTool() {
+                if (toolInited) return;
+                toolInited = true;
+
+                // ===== Tab 切换 =====
+                const tabNav = document.getElementById('tabNav');
+                const panels = {
+                    test: document.getElementById('panelTest'),
+                    cheatsheet: document.getElementById('panelCheatsheet'),
+                    codegen: document.getElementById('panelCodegen')
+                };
+
+                tabNav.addEventListener('click', function(e) {
+                    const tabItem = e.target.closest('.tab-item');
+                    if (!tabItem) return;
+                    const tabName = tabItem.dataset.tab;
+                    document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+                    tabItem.classList.add('active');
+                    Object.keys(panels).forEach(key => {
+                        panels[key].classList.toggle('active', key === tabName);
+                    });
+                    if (tabName === 'test') {
+                        setTimeout(runRegex, 50);
+                    }
+                });
+
+                // ===== 测试面板逻辑 =====
+                const regexInput = document.getElementById('regexInput');
+                const testText = document.getElementById('testText');
+                const replaceText = document.getElementById('replaceText');
+                const highlightArea = document.getElementById('highlightArea');
+                const matchList = document.getElementById('matchList');
+                const matchCount = document.getElementById('matchCount');
+                const groupCount = document.getElementById('groupCount');
+                const charCount = document.getElementById('charCount');
+                const flagG = document.getElementById('flagG');
+                const flagI = document.getElementById('flagI');
+                const flagM = document.getElementById('flagM');
+                const flagS = document.getElementById('flagS');
+                const chips = document.querySelectorAll('.chip');
+
+                // 代码生成面板元素
+                const codegenPattern = document.getElementById('codegenPattern');
+                const codegenFlags = document.getElementById('codegenFlags');
+                const codegenLang = document.getElementById('codegenLang');
+                const genCodeBtn = document.getElementById('genCodeBtn');
+                const codegenOutput = document.getElementById('codegenOutput');
+
+                function escapeHtml(str) {
+                    const div = document.createElement('div');
+                    div.textContent = str;
+                    return div.innerHTML;
+                }
+
+                // ===== 核心：执行匹配 & 替换预览 =====
+                function runRegex() {
+                    const pattern = regexInput.value.trim();
+                    const text = testText.value;
+                    const replace = replaceText.value;
+
+                    charCount.textContent = text.length;
+
+                    if (!pattern || !text) {
+                        highlightArea.innerHTML =
+                            `<span class="empty-hint">${!pattern ? '请先输入正则表达式' : '请先输入测试文本'}</span>`;
+                        matchList.innerHTML = '';
+                        matchCount.textContent = '0';
+                        groupCount.textContent = '0';
+                        return;
+                    }
+
+                    let flags = '';
+                    if (flagG.checked) flags += 'g';
+                    if (flagI.checked) flags += 'i';
+                    if (flagM.checked) flags += 'm';
+                    if (flagS.checked) flags += 's';
+
+                    try {
+                        const regex = new RegExp(pattern, flags);
+                        let matches = [];
+                        let match;
+                        if (flagG.checked) {
+                            while ((match = regex.exec(text)) !== null) {
+                                matches.push({ index: match.index, value: match[0], groups: match.slice(1) });
+                                if (match.index === regex.lastIndex) regex.lastIndex++;
+                            }
+                        } else {
+                            match = regex.exec(text);
+                            if (match) {
+                                matches.push({ index: match.index, value: match[0], groups: match.slice(1) });
+                            }
+                        }
+
+                        matchCount.textContent = matches.length;
+                        const maxGroups = matches.reduce((max, m) => Math.max(max, m.groups.length), 0);
+                        groupCount.textContent = maxGroups;
+
+                        // 高亮显示
+                        if (matches.length === 0) {
+                            highlightArea.innerHTML = `<span class="empty-hint">暂无匹配结果</span>`;
+                        } else {
+                            const sorted = [...matches].sort((a, b) => a.index - b.index);
+                            let parts = [];
+                            let lastIdx = 0;
+                            for (const m of sorted) {
+                                if (m.index > lastIdx) {
+                                    parts.push(escapeHtml(text.substring(lastIdx, m.index)));
+                                }
+                                parts.push(`<span class="match">${escapeHtml(m.value)}</span>`);
+                                lastIdx = m.index + m.value.length;
+                            }
+                            if (lastIdx < text.length) {
+                                parts.push(escapeHtml(text.substring(lastIdx)));
+                            }
+                            highlightArea.innerHTML = parts.join('');
+                        }
+
+                        // 匹配列表
+                        if (matches.length === 0) {
+                            matchList.innerHTML = '';
+                        } else {
+                            let listHtml = '';
+                            matches.forEach((m, i) => {
+                                const display = m.value.length > 40 ? m.value.substring(0, 40) + '…' : m.value;
+                                listHtml += `
+                                    <div class="match-item">
+                                        <span>${escapeHtml(display)}</span>
+                                        <span class="idx">#${i+1} 位置 ${m.index}</span>
+                                    </div>
+                                `;
+                            });
+                            matchList.innerHTML = listHtml;
+                        }
+
+                        // ===== 替换预览 =====
+                        const oldPreview = matchList.querySelector('.replace-preview');
+                        if (oldPreview) oldPreview.remove();
+
+                        if (matches.length > 0 && replace !== undefined) {
+                            try {
+                                let replaced;
+                                const replaceRegex = new RegExp(pattern, flags);
+                                replaced = text.replace(replaceRegex, replace);
+                                const preview = document.createElement('div');
+                                preview.className = 'replace-preview';
+                                const hint = replace === '' ? '（已删除所有匹配项）' : '';
+                                preview.innerHTML = `
+                                    <i class="fas fa-arrow-right" style="color:var(--accent);margin-right:8px;"></i>
+                                    替换结果${hint}：
+                                    <span style="color:var(--text-primary);font-family:monospace;">${escapeHtml(replaced)}</span>
+                                `;
+                                matchList.appendChild(preview);
+                            } catch (e) { /* 忽略替换错误 */ }
+                        }
+
+                    } catch (e) {
+                        highlightArea.innerHTML =
+                            `<span style="color:#ef4444;">⚠️ 正则语法错误：${escapeHtml(e.message)}</span>`;
+                        matchList.innerHTML = '';
+                        matchCount.textContent = '0';
+                        groupCount.textContent = '0';
+                    }
+                }
+
+                // ===== 同步：测试面板 → 代码生成面板 =====
+                function syncToCodegen() {
+                    codegenPattern.value = regexInput.value;
+                    let f = '';
+                    if (flagG.checked) f += 'g';
+                    if (flagI.checked) f += 'i';
+                    if (flagM.checked) f += 'm';
+                    if (flagS.checked) f += 's';
+                    codegenFlags.value = f;
+                    generateCode();
+                }
+
+                // 测试面板输入变化
+                regexInput.addEventListener('input', syncToCodegen);
+                flagG.addEventListener('change', syncToCodegen);
+                flagI.addEventListener('change', syncToCodegen);
+                flagM.addEventListener('change', syncToCodegen);
+                flagS.addEventListener('change', syncToCodegen);
+
+                testText.addEventListener('input', runRegex);
+                replaceText.addEventListener('input', runRegex);
+
+                // 快捷示例
+                chips.forEach(chip => {
+                    chip.addEventListener('click', function() {
+                        regexInput.value = this.dataset.pattern;
+                        syncToCodegen();
+                        runRegex();
+                    });
+                });
+
+                // ===== 代码生成逻辑 =====
+                function generateCode() {
+                    const pattern = codegenPattern.value.trim();
+                    const flags = codegenFlags.value.trim();
+                    const lang = codegenLang.value;
+                    if (!pattern) {
+                        codegenOutput.textContent = '请先输入正则表达式。';
+                        return;
+                    }
+                    let code = '';
+                    switch (lang) {
+                        case 'javascript':
+                            code =
+                                `// JavaScript\nconst regex = new RegExp('${pattern.replace(/'/g, "\\'")}', '${flags}');\n// 使用示例：\nconst result = regex.test('your string');\nconst matches = 'your string'.match(regex);`;
+                            break;
+                        case 'python': {
+                            const flagParts = [];
+                            if (flags.includes('i')) flagParts.push('re.IGNORECASE');
+                            if (flags.includes('m')) flagParts.push('re.MULTILINE');
+                            if (flags.includes('s')) flagParts.push('re.DOTALL');
+                            const flagStr = flagParts.length > 0 ? flagParts.join(' | ') : '0';
+                            code =
+                                `# Python\nimport re\n\npattern = r'${pattern}'\nflags = ${flagStr}\nregex = re.compile(pattern, flags)\n# 使用示例：\nmatches = regex.findall('your string')`;
+                            break;
+                        }
+                        case 'java': {
+                            const javaFlags = [];
+                            if (flags.includes('i')) javaFlags.push('CASE_INSENSITIVE');
+                            if (flags.includes('m')) javaFlags.push('MULTILINE');
+                            if (flags.includes('s')) javaFlags.push('DOTALL');
+                            const javaFlagStr = javaFlags.length > 0 ? 'Pattern.' + javaFlags.join(' | Pattern.') : '0';
+                            code =
+                                `// Java\nimport java.util.regex.*;\n\nPattern pattern = Pattern.compile("${pattern.replace(/"/g, '\\"')}"${javaFlags.length > 0 ? `, ${javaFlagStr}` : ''});\nMatcher matcher = pattern.matcher("your string");\nwhile (matcher.find()) { System.out.println(matcher.group()); }`;
+                            break;
+                        }
+                        case 'php':
+                            code =
+                                `// PHP\n$pattern = '/${pattern.replace(/\//g, '\\/')}/${flags}';\n$subject = 'your string';\npreg_match_all($pattern, $subject, $matches);\nprint_r($matches);`;
+                            break;
+                        case 'csharp': {
+                            const csFlags = [];
+                            if (flags.includes('i')) csFlags.push('IgnoreCase');
+                            if (flags.includes('m')) csFlags.push('Multiline');
+                            if (flags.includes('s')) csFlags.push('Singleline');
+                            const csFlagStr = csFlags.length > 0 ? 'RegexOptions.' + csFlags.join(' | RegexOptions.') :
+                                'RegexOptions.None';
+                            code =
+                                `// C#\nusing System.Text.RegularExpressions;\n\nRegex regex = new Regex(@"${pattern.replace(/"/g, '""')}", ${csFlagStr});\nMatchCollection matches = regex.Matches("your string");\nforeach (Match m in matches) { Console.WriteLine(m.Value); }`;
+                            break;
+                        }
+                        default:
+                            code = '不支持的语言';
+                    }
+                    codegenOutput.textContent = code;
+                }
+
+                genCodeBtn.addEventListener('click', generateCode);
+                codegenPattern.addEventListener('input', generateCode);
+                codegenFlags.addEventListener('input', generateCode);
+                codegenLang.addEventListener('change', generateCode);
+
+                // ===== 初始化 =====
+                setTimeout(() => {
+                    syncToCodegen();
+                    runRegex();
+                }, 50);
+
+                // ===== 自适应 textarea =====
+                function autoResize(textarea) {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = Math.min(textarea.scrollHeight, 300) + 'px';
+                }
+                testText.addEventListener('input', function() { autoResize(this); });
+                setTimeout(() => autoResize(testText), 50);
+            }
+
+            // 如果工具页默认激活（比如刷新时），但入口页默认显示，所以无需额外初始化
+            // 点击进入按钮时初始化
+        })();
+    </script>
+
+</body>
+</html>
